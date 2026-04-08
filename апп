@@ -1,0 +1,53 @@
+import streamlit as st
+
+st.set_page_config(page_title="LogistUA Prototype", layout="centered")
+
+# --- ЗАГОЛОВОК ---
+st.title("🚛 LogistUA")
+st.caption("Платформа для швидкого пошуку логістичних рішень")
+
+# --- ВИБІР РОЛІ ---
+role = st.sidebar.selectbox("Ваша роль:", ["Водій / Виконавець", "Клієнт / Автосалон"])
+
+# --- ЛОГІКА ДЛЯ КЛІЄНТА ---
+if role == "Клієнт / Автосалон":
+    st.subheader("🆕 Створити новий запит")
+    with st.form("order_form"):
+        category = st.selectbox("Категорія:", ["Автовоз/Лафет", "Сипучі вантажі", "Вантажне таксі", "Пошук водія (категорії)"])
+        route = st.text_input("Маршрут (напр. Львів - Київ)")
+        desc = st.text_area("Опис вантажу (кількість машин, вага піску тощо)")
+        price = st.number_input("Запропонована ціна (грн)", min_value=0)
+        
+        submitted = st.form_submit_button("Опублікувати запит")
+        if submitted:
+            st.success("Запит опубліковано! Водії отримають сповіщення.")
+
+# --- ЛОГІКА ДЛЯ ВОДІЯ ---
+else:
+    st.subheader("🔔 Актуальні запити поруч")
+    
+    # Імітація бази даних замовлень
+    orders = [
+        {"cat": "Автовоз/Лафет", "route": "Одеса - Дніпро", "desc": "3 легкові авто (седан)", "price": "15 000 грн", "rating": "⭐⭐⭐⭐⭐"},
+        {"cat": "Сипучі вантажі", "route": "Кар'єр - Будмайданчик (Київ)", "desc": "20 тонн піску", "price": "4 500 грн", "rating": "⭐⭐⭐⭐"},
+        {"cat": "Пошук водія", "route": "Київ (база)", "desc": "Шукаємо водія на MAN TGX (кат. CE)", "price": "По домовленості", "rating": "⭐⭐⭐⭐⭐"}
+    ]
+
+    for order in orders:
+        with st.container():
+            col1, col2 = st.columns([3, 1])
+            with col1:
+                st.markdown(f"**{order['cat']}**: {order['route']}")
+                st.write(f"ℹ️ {order['desc']}")
+            with col2:
+                st.markdown(f"💰 **{order['price']}**")
+                st.caption(f"Рейтинг: {order['rating']}")
+            
+            if st.button(f"Відгукнутися на {order['route']}", key=order['route']):
+                st.info("Контактні дані клієнта: +380 97 XXX XX XX")
+            st.divider()
+
+# --- РЕКЛАМНИЙ БЛОК (Пункт 5 вашої ідеї) ---
+st.sidebar.markdown("---")
+st.sidebar.subheader("Реклама")
+st.sidebar.info("🛠 СТО 'Майстер': Ремонт ходової MAN/DAF. Знижка 10% для користувачів LogistUA!")
